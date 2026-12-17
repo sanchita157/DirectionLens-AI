@@ -1,10 +1,9 @@
 
+
 import streamlit as st
 import joblib
 import pandas as pd
-
-# Load ML Model
-model = joblib.load("directionlens_model.pkl")
+import os
 
 # Page Configuration
 st.set_page_config(
@@ -12,6 +11,15 @@ st.set_page_config(
     page_icon="🎯",
     layout="centered"
 )
+
+# Load ML Model with Caching
+@st.cache_resource
+def load_model():
+    if not os.path.exists("directionlens_model.pkl"):
+        raise FileNotFoundError("Model file not found.")
+
+    return joblib.load("directionlens_model.pkl")
+
 
 # Application Title
 st.title("🎯 DirectionLens AI")
@@ -40,21 +48,52 @@ distraction = st.slider("Distraction", 1.0, 5.0, 3.0, 0.25)
 # Prediction Button
 if st.button("Explore Direction Clarity"):
 
-    input_data = pd.DataFrame([{
-        "Self_Awareness_Score": self_awareness,
-        "Patience_Score": patience,
-        "Parental_Expectations_Score": parental,
-        "Cultural_Family_Score": cultural,
-        "Distraction_Score": distraction
-    }])
+    try:
+        # Input Validation
+        input_values = [
+            self_awareness,
+            patience,
+            parental,
+            cultural,
+            distraction
+        ]
 
-    prediction = model.predict(input_data)[0]
+        if not all(1.0 <= value <= 5.0 for value in input_values):
+            st.error("Please enter scores between 1 and 5.")
 
-    prediction = max(1.0, min(5.0, prediction))
+        else:
+            # Prepare Input Data
+            input_data = pd.DataFrame([{
+                "Self_Awareness_Score": self_awareness,
+                "Patience_Score": patience,
+                "Parental_Expectations_Score": parental,
+                "Cultural_Family_Score": cultural,
+                "Distraction_Score": distraction
+            }])
 
-    st.success(f"Estimated Direction Clarity Score: {prediction:.2f} / 5")
+            # Load Model and Predict
+            model = load_model()
+            prediction = model.predict(input_data)[0]
 
-    st.caption(
-        "This is a model-generated estimate based on survey patterns, "
-        "not an assessment of an individual's abilities or future."
-    )
+            # Keep score within the expected scale
+            prediction = max(1.0, min(5.0, prediction))
+
+            st.success(
+                f"Estimated Direction Clarity Score: {prediction:.2f} / 5"
+            )
+
+            st.caption(
+                "This is a model-generated estimate based on survey patterns, "
+                "not an assessment of an individual's abilities or future."
+            )
+
+    except FileNotFoundError:
+        st.error(
+            "Model file is missing. Please check your GitHub repository."
+        )
+
+    except Exception:
+        st.error(
+            "Something went wrong while generating the estimate. "
+            "Please try again."
+        )
