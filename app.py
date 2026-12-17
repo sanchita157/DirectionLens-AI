@@ -92,8 +92,5 @@ if st.button("Explore Direction Clarity"):
             "Model file is missing. Please check your GitHub repository."
         )
 
-    except Exception:
-        st.error(
-            "Something went wrong while generating the estimate. "
-            "Please try again."
-        )
+    except Exception as e:
+    st.exception(e)
