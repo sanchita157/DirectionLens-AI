@@ -92,5 +92,5 @@ if st.button("Explore Direction Clarity"):
             "Model file is missing. Please check your GitHub repository."
         )
 
-    except Exception as e:
-    st.exception(e)
+        except Exception as e:
+        st.exception(e)
