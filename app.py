@@ -1,5 +1,7 @@
 
 
+
+
 import streamlit as st
 import joblib
 import pandas as pd
@@ -15,6 +17,7 @@ st.set_page_config(
 # Load ML Model with Caching
 @st.cache_resource
 def load_model():
+
     if not os.path.exists("directionlens_model.pkl"):
         raise FileNotFoundError("Model file not found.")
 
@@ -24,7 +27,9 @@ def load_model():
 # Application Title
 st.title("🎯 DirectionLens AI")
 
-st.subheader("Behavioural & Career Direction Clarity Explorer")
+st.subheader(
+    "Behavioural & Career Direction Clarity Explorer"
+)
 
 st.write(
     "Explore how different personal and social factors "
@@ -39,16 +44,31 @@ st.info(
 st.write("### Enter Your Scores")
 
 # User Inputs
-self_awareness = st.slider("Self Awareness", 1.0, 5.0, 3.0, 0.25)
-patience = st.slider("Patience", 1.0, 5.0, 3.0, 0.25)
-parental = st.slider("Parental Expectations", 1.0, 5.0, 3.0, 0.25)
-cultural = st.slider("Cultural & Family Background", 1.0, 5.0, 3.0, 0.25)
-distraction = st.slider("Distraction", 1.0, 5.0, 3.0, 0.25)
+self_awareness = st.slider(
+    "Self Awareness", 1.0, 5.0, 3.0, 0.25
+)
+
+patience = st.slider(
+    "Patience", 1.0, 5.0, 3.0, 0.25
+)
+
+parental = st.slider(
+    "Parental Expectations", 1.0, 5.0, 3.0, 0.25
+)
+
+cultural = st.slider(
+    "Cultural & Family Background", 1.0, 5.0, 3.0, 0.25
+)
+
+distraction = st.slider(
+    "Distraction", 1.0, 5.0, 3.0, 0.25
+)
 
 # Prediction Button
 if st.button("Explore Direction Clarity"):
 
     try:
+
         # Input Validation
         input_values = [
             self_awareness,
@@ -58,10 +78,17 @@ if st.button("Explore Direction Clarity"):
             distraction
         ]
 
-        if not all(1.0 <= value <= 5.0 for value in input_values):
-            st.error("Please enter scores between 1 and 5.")
+        if not all(
+            1.0 <= value <= 5.0
+            for value in input_values
+        ):
+
+            st.error(
+                "Please enter scores between 1 and 5."
+            )
 
         else:
+
             # Prepare Input Data
             input_data = pd.DataFrame([{
                 "Self_Awareness_Score": self_awareness,
@@ -71,26 +98,37 @@ if st.button("Explore Direction Clarity"):
                 "Distraction_Score": distraction
             }])
 
-            # Load Model and Predict
+            # Load Model
             model = load_model()
+
+            # Make Prediction
             prediction = model.predict(input_data)[0]
 
-            # Keep score within the expected scale
-            prediction = max(1.0, min(5.0, prediction))
+            # Keep score within expected scale
+            prediction = max(
+                1.0,
+                min(5.0, prediction)
+            )
 
+            # Display Result
             st.success(
-                f"Estimated Direction Clarity Score: {prediction:.2f} / 5"
+                f"Estimated Direction Clarity Score: "
+                f"{prediction:.2f} / 5"
             )
 
             st.caption(
-                "This is a model-generated estimate based on survey patterns, "
-                "not an assessment of an individual's abilities or future."
+                "This is a model-generated estimate based "
+                "on survey patterns. It is not an assessment "
+                "of an individual's abilities or future."
             )
 
-        except FileNotFoundError:
+    except FileNotFoundError:
+
         st.error(
-            "Model file is missing. Please check your GitHub repository."
+            "Model file is missing. "
+            "Please check your GitHub repository."
         )
 
-        except Exception as e:
+    except Exception as e:
+
         st.exception(e)
