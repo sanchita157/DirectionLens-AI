@@ -87,10 +87,10 @@ if st.button("Explore Direction Clarity"):
                 "not an assessment of an individual's abilities or future."
             )
 
-    except FileNotFoundError:
+        except FileNotFoundError:
         st.error(
             "Model file is missing. Please check your GitHub repository."
         )
 
-        except Exception as e:
+    except Exception as e:
         st.exception(e)
